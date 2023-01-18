@@ -11,14 +11,18 @@ import zhc.go.tz.hrpayroll.dto.banks.BankResponseDto;
 import zhc.go.tz.hrpayroll.exceptions.ResourceNotFoundException;
 import zhc.go.tz.hrpayroll.model.Allowance;
 import zhc.go.tz.hrpayroll.model.Bank;
+import zhc.go.tz.hrpayroll.model.UserLogs;
 import zhc.go.tz.hrpayroll.services.BankService;
+import zhc.go.tz.hrpayroll.services.UserLogService;
 import zhc.go.tz.hrpayroll.utils.Commons;
 import zhc.go.tz.hrpayroll.utils.GenericResponse;
 import zhc.go.tz.hrpayroll.utils.Generics;
 import zhc.go.tz.hrpayroll.utils.Mapper;
 import zhc.go.tz.hrpayroll.web.api.BankApi;
 
+import javax.servlet.http.HttpServletRequest;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -38,14 +42,29 @@ public class BankController implements BankApi {
     @Autowired
     private Commons commons;
 
+    @Autowired
+    private UserLogService logService;
+
+    @Autowired
+    private HttpServletRequest http;
+
     @Override
     public ResponseEntity<BankResponseDto> Create(BankRequestDto request) {
 
         Bank b = new Bank();
         b.setBankName(request.getBankName());
+        b.setShortName(request.getShortName());
         b.setCreatedBy(request.getCreatedBy());
         b.setCreatedDate(LocalDate.now());
         myService.Save(b);
+
+        UserLogs log = new UserLogs();
+        log.setUserId(request.getCreatedBy());
+        log.setAction("Registered new Bank with the ID " + b.getId());
+        log.setCreatedDate(LocalDate.now());
+        log.setHost(http.getRemoteHost());
+        log.setCreatedTime(LocalTime.now().toString());
+        logService.SaveLog(log);
 
         BankResponseDto response = commons.GenerateBankResponse(b);
         return ResponseEntity.ok(response);
@@ -92,9 +111,18 @@ public class BankController implements BankApi {
 
         Bank b = bank.get();
         b.setBankName(request.getBankName());
+        b.setShortName(request.getShortName());
         b.setLastModifiedBy(request.getCreatedBy());
         b.setLastModifiedDate(LocalDate.now());
         myService.Save(b);
+
+        UserLogs log = new UserLogs();
+        log.setUserId(request.getCreatedBy());
+        log.setAction("Updated Bank with the ID " + b.getId());
+        log.setCreatedDate(LocalDate.now());
+        log.setHost(http.getRemoteHost());
+        log.setCreatedTime(LocalTime.now().toString());
+        logService.SaveLog(log);
 
         BankResponseDto response = commons.GenerateBankResponse(b);
         return ResponseEntity.ok(response);

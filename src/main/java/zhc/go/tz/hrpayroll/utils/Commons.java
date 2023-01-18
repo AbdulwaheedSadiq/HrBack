@@ -17,21 +17,12 @@ public class Commons {
     @Autowired
     private Mapper mapper;
 
-    private static ModelMapper modelMapper;
-
-    public Commons(){
-
-        ModelMapper mmapper = mapper.getModelMapper();
-        modelMapper = mmapper;
-    }
-
-
     public BankResponseDto GenerateBankResponse(Bank b){
+        ModelMapper modelMapper = mapper.getModelMapper();
         return  modelMapper.map(b,BankResponseDto.class);
-
     }
-
     public AllowanceResponseDto GenerateAllowanceResponse(Allowance a){
+        ModelMapper modelMapper = mapper.getModelMapper();
         return modelMapper.map(a,AllowanceResponseDto.class);
 
     }

@@ -11,14 +11,18 @@ import zhc.go.tz.hrpayroll.enums.UserStatusEnum;
 import zhc.go.tz.hrpayroll.enums.ZoneEnum;
 import zhc.go.tz.hrpayroll.exceptions.*;
 import zhc.go.tz.hrpayroll.model.ApplicationUser;
+import zhc.go.tz.hrpayroll.model.UserLogs;
 import zhc.go.tz.hrpayroll.services.NotificationService;
+import zhc.go.tz.hrpayroll.services.UserLogService;
 import zhc.go.tz.hrpayroll.services.UserService;
 import zhc.go.tz.hrpayroll.utils.*;
 import zhc.go.tz.hrpayroll.web.api.UserApi;
 
 
+import javax.servlet.http.HttpServletRequest;
 import javax.validation.Valid;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -47,6 +51,12 @@ public class UserController implements UserApi {
     @Autowired
     private Generics generics;
 
+    @Autowired
+    private UserLogService logService;
+
+    @Autowired
+    private HttpServletRequest http;
+
     @Override
     public ResponseEntity<UserResponseDto> CreateUserAccount(@Valid UserRequestDto request)
             throws EmailExistsException {
@@ -68,6 +78,15 @@ public class UserController implements UserApi {
 
         notificationService.SendSMSToQueue(message, mobile);
         notificationService.SendEmailToQueue(message, "ZHC USER CREDENTIALS", savedUser.getEmail());
+
+
+        UserLogs log = new UserLogs();
+        log.setUserId(request.getCreatedBy());
+        log.setAction("Registered new User with the ID " + user.getId());
+        log.setCreatedDate(LocalDate.now());
+        log.setHost(http.getRemoteHost());
+        log.setCreatedTime(LocalTime.now().toString());
+        logService.SaveLog(log);
 
         UserResponseDto response = modelMapper.map(savedUser, UserResponseDto.class);
         return ResponseEntity.ok(response);
@@ -97,6 +116,15 @@ public class UserController implements UserApi {
             user.setOtp("null");
             ApplicationUser savedUser = userService.SaveUser(user);
 
+
+            UserLogs log = new UserLogs();
+            log.setUserId(savedUser.getId());
+            log.setAction("Activated User Account");
+            log.setCreatedDate(LocalDate.now());
+            log.setHost(http.getRemoteHost());
+            log.setCreatedTime(LocalTime.now().toString());
+            logService.SaveLog(log);
+
             ModelMapper modelMapper = mapper.getModelMapper();
             UserResponseDto response = modelMapper.map(savedUser, UserResponseDto.class);
             return ResponseEntity.ok(response);
@@ -112,6 +140,7 @@ public class UserController implements UserApi {
         Optional<ApplicationUser> usr = userService.GetUserByEmail(request.getEmail());
         if (!usr.isPresent()) {
             throw new ResourceNotFoundException(
+
                     "User with provided email [" + request.getEmail() + "] does not exist.");
         }
 
@@ -128,6 +157,14 @@ public class UserController implements UserApi {
         if (login == false) {
             throw new LoginFailedException("Invalid Credentials");
         } else {
+
+            UserLogs log = new UserLogs();
+            log.setUserId(u.getId());
+            log.setAction("Successful Login");
+            log.setCreatedDate(LocalDate.now());
+            log.setHost(http.getRemoteHost());
+            log.setCreatedTime(LocalTime.now().toString());
+            logService.SaveLog(log);
             ModelMapper modelMapper = mapper.getModelMapper();
             UserResponseDto response = modelMapper.map(u, UserResponseDto.class);
             return ResponseEntity.ok(response);
@@ -148,6 +185,8 @@ public class UserController implements UserApi {
         response.setTotalItems(items);
         response.setTotalPages(generics.GetTotalNumberOfPages(items));
         response.setData(r);
+
+
         return ResponseEntity.ok(response);
     }
 
@@ -185,6 +224,16 @@ public class UserController implements UserApi {
             user.setPassword(encrypted_pass);
             ApplicationUser u = userService.SaveUser(user);
 
+
+            UserLogs log = new UserLogs();
+            log.setUserId(u.getId());
+            log.setAction("Changed Password");
+            log.setCreatedDate(LocalDate.now());
+            log.setHost(http.getRemoteHost());
+            log.setCreatedTime(LocalTime.now().toString());
+            logService.SaveLog(log);
+
+
             ModelMapper modelMapper = mapper.getModelMapper();
             UserResponseDto response = modelMapper.map(u, UserResponseDto.class);
             return ResponseEntity.ok(response);
@@ -214,6 +263,16 @@ public class UserController implements UserApi {
         notificationService.SendSMSToQueue(msg, u.getMobile());
         notificationService.SendEmailToQueue(msg, "PASSWORD RESET OTP", u.getEmail());
 
+
+        UserLogs log = new UserLogs();
+        log.setUserId(u.getId());
+        log.setAction("Reset Password");
+        log.setCreatedDate(LocalDate.now());
+        log.setHost(http.getRemoteHost());
+        log.setCreatedTime(LocalTime.now().toString());
+        logService.SaveLog(log);
+
+
         ModelMapper modelMapper = mapper.getModelMapper();
         UserResponseDto response = modelMapper.map(u, UserResponseDto.class);
         return ResponseEntity.ok(response);
@@ -230,6 +289,15 @@ public class UserController implements UserApi {
         ApplicationUser user = usr.get();
         user.setUserStatus(request.getUserStatus());
         ApplicationUser savedUser = userService.SaveUser(user);
+
+
+        UserLogs log = new UserLogs();
+        log.setUserId(savedUser.getId());
+        log.setAction("Activated/DeActivated User");
+        log.setCreatedDate(LocalDate.now());
+        log.setHost(http.getRemoteHost());
+        log.setCreatedTime(LocalTime.now().toString());
+        logService.SaveLog(log);
 
         ModelMapper modelMapper = mapper.getModelMapper();
         UserResponseDto response = modelMapper.map(savedUser, UserResponseDto.class);
@@ -253,6 +321,14 @@ public class UserController implements UserApi {
         u.setZone(request.getZone());
         ApplicationUser savedUser = userService.SaveUser(u);
 
+
+        UserLogs log = new UserLogs();
+        log.setUserId(u.getId());
+        log.setAction("Updated User with the ID "+ savedUser.getId());
+        log.setCreatedDate(LocalDate.now());
+        log.setHost(http.getRemoteHost());
+        log.setCreatedTime(LocalTime.now().toString());
+        logService.SaveLog(log);
         ModelMapper modelMapper = mapper.getModelMapper();
         UserResponseDto response = modelMapper.map(savedUser, UserResponseDto.class);
         return ResponseEntity.ok(response);

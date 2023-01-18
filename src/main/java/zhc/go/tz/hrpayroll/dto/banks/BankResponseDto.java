@@ -6,4 +6,5 @@ import lombok.Data;
 public class BankResponseDto {
     private Long id;
     private String bankName;
+    private String shortName;
 }

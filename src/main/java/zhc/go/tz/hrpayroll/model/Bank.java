@@ -29,6 +29,9 @@ public class Bank extends Auditable<Long> implements Serializable {
     @Column(name = "bank_name", nullable = false)
     private String bankName;
 
+    @Column(name = "short_name", nullable = false)
+    private String shortName;
+
     @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL,mappedBy = "bank")
     @JsonManagedReference(value = "bank-details")
     @EqualsAndHashCode.Exclude

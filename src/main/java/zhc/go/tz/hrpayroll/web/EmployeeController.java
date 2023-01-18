@@ -8,6 +8,7 @@ import zhc.go.tz.hrpayroll.dto.banks.BankRequestDto;
 import zhc.go.tz.hrpayroll.dto.banks.BankResponseDto;
 import zhc.go.tz.hrpayroll.dto.employee.EmployeeRequestDto;
 import zhc.go.tz.hrpayroll.dto.employee.EmployeeResponseDto;
+import zhc.go.tz.hrpayroll.enums.EmployeeStatusEnum;
 import zhc.go.tz.hrpayroll.exceptions.ResourceNotFoundException;
 import zhc.go.tz.hrpayroll.model.Bank;
 import zhc.go.tz.hrpayroll.model.Employee;
@@ -120,6 +121,7 @@ public class EmployeeController implements EmployeeApi {
         e.setMobile(request.getMobile());
         e.setEmail(request.getEmail());
         e.setIsDeclared(request.getIsDeclared());
+        e.setEmployeeStatus(EmployeeStatusEnum.ACTIVE);
         e.setLastModifiedBy(request.getCreatedBy());
         e.setLastModifiedDate(LocalDate.now());
         myService.Save(e);

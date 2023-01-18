@@ -1,0 +1,126 @@
+package zhc.go.tz.hrpayroll.web;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RestController;
+import zhc.go.tz.hrpayroll.dto.education_details.EducationDetailsRequestDto;
+import zhc.go.tz.hrpayroll.dto.education_details.EducationDetailsResponseDto;
+import zhc.go.tz.hrpayroll.dto.employee.EmployeeResponseDto;
+import zhc.go.tz.hrpayroll.exceptions.ResourceNotFoundException;
+import zhc.go.tz.hrpayroll.model.EducationDetails;
+import zhc.go.tz.hrpayroll.model.Employee;
+import zhc.go.tz.hrpayroll.services.EducationDetailsService;
+import zhc.go.tz.hrpayroll.services.EmployeeService;
+import zhc.go.tz.hrpayroll.utils.Commons;
+import zhc.go.tz.hrpayroll.utils.GenericResponse;
+import zhc.go.tz.hrpayroll.utils.Generics;
+import zhc.go.tz.hrpayroll.utils.Mapper;
+import zhc.go.tz.hrpayroll.web.api.EducationDetailsApi;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+public class EducationDetailsController implements EducationDetailsApi {
+
+    @Autowired
+    private EducationDetailsService myService;
+
+    @Autowired
+    private EmployeeService employeeService;
+
+
+    @Autowired
+    private Mapper mapper;
+
+    @Autowired
+    private Generics generics;
+
+    @Autowired
+    private Commons commons;
+
+    @Override
+    public ResponseEntity<EducationDetailsResponseDto> Create(EducationDetailsRequestDto request) throws ResourceNotFoundException {
+        Optional<Employee> employee = employeeService.GetById(request.getEmployeeId());
+        if(!employee.isPresent()){
+            throw  new ResourceNotFoundException("Employee Details with provided ID [" + request.getEmployeeId() + "] does not exist.");
+        }
+         Employee employee1 = employee.get();
+
+        EducationDetails e = new EducationDetails();
+        e.setCountry(request.getCountry());
+        e.setCertificate(request.getCertificate());
+        e.setCreatedBy(request.getCreatedBy());
+        e.setStartYear(request.getStartYear());
+        e.setEndYear(request.getEndYear());
+        e.setSchool(request.getSchool());
+        e.setLevel(request.getLevel());
+        e.setIsCurrent(request.getIsCurrent());
+        e.setCreatedDate(LocalDate.now());
+        e.setEmployee(employee1);
+        myService.Save(e);
+
+        EducationDetailsResponseDto response = commons.GenerateEducationDetailsResponse(e);
+        return ResponseEntity.ok(response);
+    }
+
+    @Override
+    public ResponseEntity<GenericResponse<List<EducationDetailsResponseDto>>> GetAll(int page, int size) {
+        PageRequest pageRequest = PageRequest.of(page, size);
+        List<EducationDetails> educationDetails = myService.GetAll(pageRequest);
+
+        List<EducationDetailsResponseDto> response = new ArrayList<>();
+        for(EducationDetails e : educationDetails){
+            EducationDetailsResponseDto resp = commons.GenerateEducationDetailsResponse(e);
+            response.add(resp);
+        }
+
+        GenericResponse<List<EducationDetailsResponseDto>> e = new GenericResponse<>();
+        Integer total = myService.GetTotal().intValue();
+        e.setTotalItems(total);
+        e.setTotalPages(generics.GetTotalNumberOfPages(total));
+        e.setData(response);
+        return ResponseEntity.ok(e);
+    }
+
+    @Override
+    public ResponseEntity<EducationDetailsResponseDto> GetById(Long id) throws ResourceNotFoundException {
+        Optional<EducationDetails> educationDetails = myService.GetById(id);
+
+        if(!educationDetails.isPresent()){
+            throw  new ResourceNotFoundException("Education Details with provided ID [" + id + "] does not exist.");
+        }
+
+        EducationDetails e = educationDetails.get();
+        EducationDetailsResponseDto response = commons.GenerateEducationDetailsResponse(e);
+        return ResponseEntity.ok(response);
+
+    }
+
+    @Override
+    public ResponseEntity<?> Update(EducationDetailsRequestDto request, Long id) throws ResourceNotFoundException {
+        Optional<EducationDetails> educationDetails = myService.GetById(id);
+
+        if(!educationDetails.isPresent()){
+            throw  new ResourceNotFoundException("Education Details with provided ID [" + id + "] does not exist.");
+        }
+
+        EducationDetails e = educationDetails.get();
+        e.setCountry(request.getCountry());
+        e.setCertificate(request.getCertificate());
+        e.setLastModifiedBy(request.getCreatedBy());
+        e.setStartYear(request.getStartYear());
+        e.setEndYear(request.getEndYear());
+        e.setSchool(request.getSchool());
+        e.setLevel(request.getLevel());
+        e.setIsCurrent(request.getIsCurrent());
+        e.setLastModifiedDate(LocalDate.now());
+        myService.Save(e);
+
+        EducationDetailsResponseDto response = commons.GenerateEducationDetailsResponse(e);
+        return ResponseEntity.ok(response);
+    }
+}

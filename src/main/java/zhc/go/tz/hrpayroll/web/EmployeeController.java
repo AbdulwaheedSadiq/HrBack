@@ -9,6 +9,7 @@ import zhc.go.tz.hrpayroll.dto.banks.BankResponseDto;
 import zhc.go.tz.hrpayroll.dto.employee.EmployeeRequestDto;
 import zhc.go.tz.hrpayroll.dto.employee.EmployeeResponseDto;
 import zhc.go.tz.hrpayroll.exceptions.ResourceNotFoundException;
+import zhc.go.tz.hrpayroll.model.Bank;
 import zhc.go.tz.hrpayroll.model.Employee;
 import zhc.go.tz.hrpayroll.services.BankService;
 import zhc.go.tz.hrpayroll.services.EmployeeService;
@@ -75,11 +76,36 @@ public class EmployeeController implements EmployeeApi {
 
     @Override
     public ResponseEntity<EmployeeResponseDto> GetById(Long id) throws ResourceNotFoundException {
-        return null;
+        Optional<Employee> employee = myService.GetById(id);
+
+        if(!employee.isPresent()){
+            throw  new ResourceNotFoundException("Employee with provided ID [" + id + "] does not exist.");
+        }
+
+        Employee e = employee.get();
+        EmployeeResponseDto response = commons.GenerateEmployeeResponse(e);
+        return ResponseEntity.ok(response);
     }
 
     @Override
     public ResponseEntity<?> Update(EmployeeRequestDto request, Long id) throws ResourceNotFoundException {
-        return null;
+        Optional<Employee> employee = myService.GetById(id);
+
+        if(!employee.isPresent()){
+            throw  new ResourceNotFoundException("Employee with provided ID [" + id + "] does not exist.");
+        }
+
+        Employee e = employee.get();
+        e.setEmployeeNumber(request.getEmployeeNumber());
+        e.setFullname(request.getFullname());
+        e.setGender(request.getGender());
+        e.setMobile(request.getMobile());
+        e.setEmail(request.getEmail());
+        e.setLastModifiedBy(request.getCreatedBy());
+        e.setLastModifiedDate(LocalDate.now());
+        myService.Save(e);
+
+        EmployeeResponseDto response = commons.GenerateEmployeeResponse(e);
+        return ResponseEntity.ok(response);
     }
 }

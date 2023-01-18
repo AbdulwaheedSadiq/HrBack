@@ -1,0 +1,125 @@
+package zhc.go.tz.hrpayroll.web;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RestController;
+import zhc.go.tz.hrpayroll.dto.education_details.EducationDetailsResponseDto;
+import zhc.go.tz.hrpayroll.dto.employee.EmployeeResponseDto;
+import zhc.go.tz.hrpayroll.dto.employee_allowance.EmployeeAllowanceRequestDto;
+import zhc.go.tz.hrpayroll.dto.employee_allowance.EmployeeAllowanceResponceDto;
+import zhc.go.tz.hrpayroll.exceptions.ResourceNotFoundException;
+import zhc.go.tz.hrpayroll.model.Allowance;
+import zhc.go.tz.hrpayroll.model.EducationDetails;
+import zhc.go.tz.hrpayroll.model.Employee;
+import zhc.go.tz.hrpayroll.model.EmployeeAllowance;
+import zhc.go.tz.hrpayroll.services.AllowanceService;
+import zhc.go.tz.hrpayroll.services.EmployeeAllowanceService;
+import zhc.go.tz.hrpayroll.services.EmployeeService;
+import zhc.go.tz.hrpayroll.utils.Commons;
+import zhc.go.tz.hrpayroll.utils.GenericResponse;
+import zhc.go.tz.hrpayroll.utils.Generics;
+import zhc.go.tz.hrpayroll.utils.Mapper;
+import zhc.go.tz.hrpayroll.web.api.EmployeeAllowanceApi;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+public class EmployeeAllowanceController implements EmployeeAllowanceApi {
+
+    @Autowired
+    private EmployeeAllowanceService myService;
+
+    @Autowired
+    private EmployeeService employeeService;
+
+    @Autowired
+    private AllowanceService allowanceService;
+
+
+    @Autowired
+    private Mapper mapper;
+
+    @Autowired
+    private Generics generics;
+
+    @Autowired
+    private Commons commons;
+
+
+    @Override
+    public ResponseEntity<EmployeeAllowanceResponceDto> Create(EmployeeAllowanceRequestDto request) throws ResourceNotFoundException {
+        Optional<Employee> employee = employeeService.GetById(request.getEmployeeId());
+        Optional<Allowance> allowance = allowanceService.GetById(request.getAllowanceId());
+        if(!employee.isPresent()){
+            throw  new ResourceNotFoundException("Employee Details with provided ID [" + request.getEmployeeId() + "] does not exist.");
+        } else if (!allowance.isPresent()) {
+            throw  new ResourceNotFoundException("Allowance with provided ID [" + request.getAllowanceId() + "] does not exist.");
+        }
+
+        Allowance allowance1 = allowance.get();
+        Employee employee1 = employee.get();
+
+        EmployeeAllowance employeeAllowance = new EmployeeAllowance();
+        employeeAllowance.setAmount(request.getAmount());
+        employeeAllowance.setCreatedBy(request.getCreatedBy());
+        employeeAllowance.setCreatedDate(LocalDate.now());
+        employeeAllowance.setEmployee(employee1);
+        employeeAllowance.setAllowance(allowance1);
+
+        EmployeeAllowanceResponceDto responce = commons.GenerateEmployeeAllowanceResponse(employeeAllowance);
+        return ResponseEntity.ok(responce);
+    }
+
+    @Override
+    public ResponseEntity<GenericResponse<List<EmployeeAllowanceResponceDto>>> GetAll(int page, int size) {
+        PageRequest pageRequest = PageRequest.of(page, size);
+        List<EmployeeAllowance> employeeAllowances = myService.GetAll(pageRequest);
+        List<EmployeeAllowanceResponceDto> response = new ArrayList<>();
+        for (EmployeeAllowance e : employeeAllowances) {
+        EmployeeAllowanceResponceDto resp = commons.GenerateEmployeeAllowanceResponse(e);
+        response.add(resp);
+        }
+
+        GenericResponse<List<EmployeeAllowanceResponceDto>> e = new GenericResponse<>();
+        Integer total = myService.GetTotal().intValue();
+        e.setTotalItems(total);
+        e.setTotalPages(generics.GetTotalNumberOfPages(total));
+        e.setData(response);
+        return ResponseEntity.ok(e);
+    }
+
+    @Override
+    public ResponseEntity<EmployeeAllowanceResponceDto> GetById(Long id) throws ResourceNotFoundException {
+        Optional<EmployeeAllowance> employeeAllowance = myService.GetById(id);
+
+        if(!employeeAllowance.isPresent()){
+            throw  new ResourceNotFoundException("Employee Allowance with provided ID [" + id + "] does not exist.");
+        }
+
+        EmployeeAllowance e = employeeAllowance.get();
+        EmployeeAllowanceResponceDto response = commons.GenerateEmployeeAllowanceResponse(e);
+        return ResponseEntity.ok(response);
+
+    }
+
+    @Override
+    public ResponseEntity<?> Update(EmployeeAllowanceRequestDto request, Long id) throws ResourceNotFoundException {
+        Optional<EmployeeAllowance> employeeAllowance = myService.GetById(id);
+
+        if(!employeeAllowance.isPresent()){
+            throw  new ResourceNotFoundException("Employee Allowance with provided ID [" + id + "] does not exist.");
+        }
+
+        EmployeeAllowance employeeAllowance1 = employeeAllowance.get();
+        employeeAllowance1.setAmount(request.getAmount());
+        employeeAllowance1.setLastModifiedBy(request.getCreatedBy());
+        employeeAllowance1.setLastModifiedDate(LocalDate.now());
+
+        EmployeeAllowanceResponceDto responce = commons.GenerateEmployeeAllowanceResponse(employeeAllowance1);
+        return ResponseEntity.ok(responce);
+    }
+}

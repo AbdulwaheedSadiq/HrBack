@@ -1,0 +1,124 @@
+package zhc.go.tz.hrpayroll.web;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RestController;
+import zhc.go.tz.hrpayroll.dto.employee_deduction.EmployeeDeductionResponseDto;
+import zhc.go.tz.hrpayroll.dto.employment_details.EmploymentDetailsRequestDto;
+import zhc.go.tz.hrpayroll.dto.employment_details.EmploymentDetailsResponseDto;
+import zhc.go.tz.hrpayroll.exceptions.ResourceNotFoundException;
+import zhc.go.tz.hrpayroll.model.*;
+import zhc.go.tz.hrpayroll.services.*;
+import zhc.go.tz.hrpayroll.utils.Commons;
+import zhc.go.tz.hrpayroll.utils.GenericResponse;
+import zhc.go.tz.hrpayroll.utils.Generics;
+import zhc.go.tz.hrpayroll.utils.Mapper;
+import zhc.go.tz.hrpayroll.web.api.EmploymentDetailsApi;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+@RestController
+public class EmploymentDetailsController implements EmploymentDetailsApi {
+    @Autowired
+    private EmploymentDetailsService myService;
+
+    @Autowired
+    private EmployeeService employeeService;
+
+    @Autowired
+    private PositionService positionService;
+
+
+    @Autowired
+    private Mapper mapper;
+
+    @Autowired
+    private Generics generics;
+
+    @Autowired
+    private Commons commons;
+
+
+    @Override
+    public ResponseEntity<EmploymentDetailsResponseDto> Create(EmploymentDetailsRequestDto request) throws ResourceNotFoundException {
+        Optional<Employee> employee = employeeService.GetById(request.getEmployeeId());
+        Optional<Position> position = positionService.GetById(request.getPositionId());
+        if(!employee.isPresent()){
+            throw  new ResourceNotFoundException("Employee with provided ID [" + request.getEmployeeId() + "] does not exist.");
+        } else if (!position.isPresent()) {
+            throw  new ResourceNotFoundException("Position with provided ID [" + request.getPositionId() + "] does not exist.");
+        }
+
+        Position position1 = position.get();
+        Employee employee1 = employee.get();
+
+        EmploymentDetails e = new EmploymentDetails();
+        e.setEmployee(employee1);
+        e.setPosition(position1);
+        e.setZone(request.getZone());
+        e.setEmploymentDate(request.getEmploymentDate());
+        e.setConfirmationDate(request.getConfirmationDate());
+        e.setCreatedBy(request.getCreatedBy());
+        e.setCreatedDate(LocalDate.now());
+        myService.Save(e);
+
+        EmploymentDetailsResponseDto response = commons.GenerateEmployeeDetailsResponse(e);
+        return ResponseEntity.ok(response);
+    }
+
+    @Override
+    public ResponseEntity<GenericResponse<List<EmploymentDetailsResponseDto>>> GetAll(int page, int size) {
+        PageRequest pageRequest = PageRequest.of(page, size);
+        List<EmploymentDetails> employmentDetails = myService.GetAll(pageRequest);
+        List<EmploymentDetailsResponseDto> response = new ArrayList<>();
+        for(EmploymentDetails e : employmentDetails){
+            EmploymentDetailsResponseDto resp = commons.GenerateEmployeeDetailsResponse(e);
+            response.add(resp);
+        }
+
+        GenericResponse<List<EmploymentDetailsResponseDto>> e = new GenericResponse<>();
+        Integer total = myService.GetTotal().intValue();
+        e.setTotalItems(total);
+        e.setTotalPages(generics.GetTotalNumberOfPages(total));
+        e.setData(response);
+        return ResponseEntity.ok(e);
+    }
+
+    @Override
+    public ResponseEntity<EmploymentDetailsResponseDto> GetById(Long id) throws ResourceNotFoundException {
+        Optional<EmploymentDetails> employmentDetails = myService.GetById(id);
+
+        if(!employmentDetails.isPresent()){
+            throw  new ResourceNotFoundException("Employee Details with provided ID [" + id + "] does not exist.");
+        }
+
+        EmploymentDetails employmentDetails1 = employmentDetails.get();
+        EmploymentDetailsResponseDto response = commons.GenerateEmployeeDetailsResponse(employmentDetails1);
+        return ResponseEntity.ok(response);
+
+    }
+
+    @Override
+    public ResponseEntity<?> Update(EmploymentDetailsRequestDto request, Long id) throws ResourceNotFoundException {
+        Optional<EmploymentDetails> employmentDetails = myService.GetById(id);
+
+        if(!employmentDetails.isPresent()){
+            throw  new ResourceNotFoundException("Employee Details with provided ID [" + id + "] does not exist.");
+        }
+
+        EmploymentDetails e = employmentDetails.get();
+        e.setZone(request.getZone());
+        e.setEmploymentDate(request.getEmploymentDate());
+        e.setConfirmationDate(request.getConfirmationDate());
+        e.setCreatedBy(request.getCreatedBy());
+        e.setCreatedDate(LocalDate.now());
+        myService.Save(e);
+
+        EmploymentDetailsResponseDto response = commons.GenerateEmployeeDetailsResponse(e);
+        return ResponseEntity.ok(response);
+    }
+}

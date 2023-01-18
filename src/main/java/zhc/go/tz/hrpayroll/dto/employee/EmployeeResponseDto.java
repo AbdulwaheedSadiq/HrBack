@@ -11,5 +11,6 @@ public class EmployeeResponseDto {
     private GenderEnum gender;
     private String mobile;
     private String email;
+    private Boolean isDeclared;
     private Long createdBy;
 }

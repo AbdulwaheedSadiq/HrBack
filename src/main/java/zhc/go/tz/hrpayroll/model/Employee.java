@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import zhc.go.tz.hrpayroll.enums.EmployeeStatusEnum;
 import zhc.go.tz.hrpayroll.enums.GenderEnum;
 import zhc.go.tz.hrpayroll.enums.UserRoleEnum;
 import zhc.go.tz.hrpayroll.utils.Auditable;
@@ -42,11 +43,16 @@ public class Employee extends Auditable<Long> implements Serializable {
     @Column(name = "mobile", nullable = false)
     private String mobile;
 
-    @Column(name = "email", nullable = false)
+    @Column(name = "email", nullable = true)
     private String email;
 
     @Column(name = "is_declared", nullable = false)
     private Boolean isDeclared;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "employee_status", nullable = false)
+    private EmployeeStatusEnum employeeStatus;
+
 
     @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL,mappedBy = "employee")
     @JsonManagedReference(value = "employee-salary")

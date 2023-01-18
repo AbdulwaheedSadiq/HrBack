@@ -5,7 +5,6 @@ import zhc.go.tz.hrpayroll.enums.GenderEnum;
 
 @Data
 public class EmployeeResponseDto {
-    private Long id;
     private String employeeNumber;
     private String fullname;
     private GenderEnum gender;

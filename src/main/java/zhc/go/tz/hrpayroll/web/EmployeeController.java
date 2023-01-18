@@ -56,6 +56,7 @@ public class EmployeeController implements EmployeeApi {
         e.setGender(request.getGender());
         e.setMobile(request.getMobile());
         e.setEmail(request.getEmail());
+        e.setIsDeclared(request.getIsDeclared());
         e.setCreatedBy(request.getCreatedBy());
         e.setCreatedDate(LocalDate.now());
         myService.Save(e);
@@ -118,6 +119,7 @@ public class EmployeeController implements EmployeeApi {
         e.setGender(request.getGender());
         e.setMobile(request.getMobile());
         e.setEmail(request.getEmail());
+        e.setIsDeclared(request.getIsDeclared());
         e.setLastModifiedBy(request.getCreatedBy());
         e.setLastModifiedDate(LocalDate.now());
         myService.Save(e);

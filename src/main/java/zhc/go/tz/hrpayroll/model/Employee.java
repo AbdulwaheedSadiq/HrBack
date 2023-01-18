@@ -45,6 +45,9 @@ public class Employee extends Auditable<Long> implements Serializable {
     @Column(name = "email", nullable = false)
     private String email;
 
+    @Column(name = "is_declared", nullable = false)
+    private Boolean isDeclared;
+
     @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL,mappedBy = "employee")
     @JsonManagedReference(value = "employee-salary")
     @EqualsAndHashCode.Exclude

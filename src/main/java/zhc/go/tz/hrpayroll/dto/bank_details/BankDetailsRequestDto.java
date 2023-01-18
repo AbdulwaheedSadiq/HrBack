@@ -7,4 +7,5 @@ public class BankDetailsRequestDto {
     private Long employeeId;
     private Long bankId;
     private String accountNumber;
+    private Long CreatedBy;
 }

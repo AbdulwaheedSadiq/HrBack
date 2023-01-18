@@ -8,14 +8,18 @@ import zhc.go.tz.hrpayroll.dto.deduction.DeductionRequestDto;
 import zhc.go.tz.hrpayroll.dto.deduction.DeductionResponseDto;
 import zhc.go.tz.hrpayroll.exceptions.ResourceNotFoundException;
 import zhc.go.tz.hrpayroll.model.Deduction;
+import zhc.go.tz.hrpayroll.model.UserLogs;
 import zhc.go.tz.hrpayroll.services.DeductionService;
+import zhc.go.tz.hrpayroll.services.UserLogService;
 import zhc.go.tz.hrpayroll.utils.Commons;
 import zhc.go.tz.hrpayroll.utils.GenericResponse;
 import zhc.go.tz.hrpayroll.utils.Generics;
 import zhc.go.tz.hrpayroll.utils.Mapper;
 import zhc.go.tz.hrpayroll.web.api.DeductionApi;
 
+import javax.servlet.http.HttpServletRequest;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -34,6 +38,12 @@ public class DeductionController implements DeductionApi {
     @Autowired
     private Commons commons;
 
+    @Autowired
+    private UserLogService logService;
+
+    @Autowired
+    private HttpServletRequest http;
+
     @Override
     public ResponseEntity<DeductionResponseDto> Create(DeductionRequestDto request) {
         Deduction d = new Deduction();
@@ -43,6 +53,14 @@ public class DeductionController implements DeductionApi {
         d.setCreatedBy(d.getCreatedBy());
         d.setCreatedDate(LocalDate.now());
         myService.Save(d);
+
+        UserLogs log = new UserLogs();
+        log.setUserId(request.getCreatedBy());
+        log.setAction("Registered new Deduction with the ID " + d.getId());
+        log.setCreatedDate(LocalDate.now());
+        log.setHost(http.getRemoteHost());
+        log.setCreatedTime(LocalTime.now().toString());
+        logService.SaveLog(log);
 
         DeductionResponseDto response = commons.GenerateDeductionResponse(d);
         return ResponseEntity.ok(response);
@@ -95,6 +113,14 @@ public class DeductionController implements DeductionApi {
         d.setLastModifiedBy(request.getCreatedBy());
         d.setLastModifiedDate(LocalDate.now());
         myService.Save(d);
+
+        UserLogs log = new UserLogs();
+        log.setUserId(request.getCreatedBy());
+        log.setAction("Updated Deduction with the ID " + d.getId());
+        log.setCreatedDate(LocalDate.now());
+        log.setHost(http.getRemoteHost());
+        log.setCreatedTime(LocalTime.now().toString());
+        logService.SaveLog(log);
 
         DeductionResponseDto response = commons.GenerateDeductionResponse(d);
         return ResponseEntity.ok(d);

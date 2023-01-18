@@ -11,15 +11,19 @@ import zhc.go.tz.hrpayroll.dto.employee.EmployeeResponseDto;
 import zhc.go.tz.hrpayroll.exceptions.ResourceNotFoundException;
 import zhc.go.tz.hrpayroll.model.Bank;
 import zhc.go.tz.hrpayroll.model.Employee;
+import zhc.go.tz.hrpayroll.model.UserLogs;
 import zhc.go.tz.hrpayroll.services.BankService;
 import zhc.go.tz.hrpayroll.services.EmployeeService;
+import zhc.go.tz.hrpayroll.services.UserLogService;
 import zhc.go.tz.hrpayroll.utils.Commons;
 import zhc.go.tz.hrpayroll.utils.GenericResponse;
 import zhc.go.tz.hrpayroll.utils.Generics;
 import zhc.go.tz.hrpayroll.utils.Mapper;
 import zhc.go.tz.hrpayroll.web.api.EmployeeApi;
 
+import javax.servlet.http.HttpServletRequest;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.*;
 
 @RestController
@@ -37,6 +41,12 @@ public class EmployeeController implements EmployeeApi {
     @Autowired
     private Commons commons;
 
+    @Autowired
+    private UserLogService logService;
+
+    @Autowired
+    private HttpServletRequest http;
+
 
     @Override
     public ResponseEntity<EmployeeResponseDto> Create(EmployeeRequestDto request) {
@@ -48,8 +58,15 @@ public class EmployeeController implements EmployeeApi {
         e.setEmail(request.getEmail());
         e.setCreatedBy(request.getCreatedBy());
         e.setCreatedDate(LocalDate.now());
-
         myService.Save(e);
+
+        UserLogs log = new UserLogs();
+        log.setUserId(request.getCreatedBy());
+        log.setAction("Registered new Employee with the ID " + e.getId());
+        log.setCreatedDate(LocalDate.now());
+        log.setHost(http.getRemoteHost());
+        log.setCreatedTime(LocalTime.now().toString());
+        logService.SaveLog(log);
 
         EmployeeResponseDto response = commons.GenerateEmployeeResponse(e);
         return ResponseEntity.ok(response);
@@ -104,6 +121,14 @@ public class EmployeeController implements EmployeeApi {
         e.setLastModifiedBy(request.getCreatedBy());
         e.setLastModifiedDate(LocalDate.now());
         myService.Save(e);
+
+        UserLogs log = new UserLogs();
+        log.setUserId(request.getCreatedBy());
+        log.setAction("Updated Employee with the ID " + e.getId());
+        log.setCreatedDate(LocalDate.now());
+        log.setHost(http.getRemoteHost());
+        log.setCreatedTime(LocalTime.now().toString());
+        logService.SaveLog(log);
 
         EmployeeResponseDto response = commons.GenerateEmployeeResponse(e);
         return ResponseEntity.ok(response);

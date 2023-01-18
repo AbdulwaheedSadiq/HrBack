@@ -6,4 +6,5 @@ import lombok.Data;
 public class SalaryScaleRequestDto {
     private String scale;
     private Double amount;
+    private Long createdBy;
 }

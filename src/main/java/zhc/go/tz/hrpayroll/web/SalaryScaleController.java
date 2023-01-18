@@ -12,12 +12,14 @@ import zhc.go.tz.hrpayroll.model.Employee;
 import zhc.go.tz.hrpayroll.model.SalaryScale;
 import zhc.go.tz.hrpayroll.services.EmployeeService;
 import zhc.go.tz.hrpayroll.services.SalaryScaleService;
+import zhc.go.tz.hrpayroll.services.UserLogService;
 import zhc.go.tz.hrpayroll.utils.Commons;
 import zhc.go.tz.hrpayroll.utils.GenericResponse;
 import zhc.go.tz.hrpayroll.utils.Generics;
 import zhc.go.tz.hrpayroll.utils.Mapper;
 import zhc.go.tz.hrpayroll.web.api.SalaryScaleApi;
 
+import javax.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -36,6 +38,7 @@ public class SalaryScaleController implements SalaryScaleApi {
 
     @Autowired
     private Commons commons;
+
 
 
     @Override

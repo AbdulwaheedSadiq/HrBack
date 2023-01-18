@@ -6,4 +6,5 @@ import lombok.Data;
 public class PositionRequestDto {
     private Long id;
     private String positionName;
+    private Long createdBy;
 }

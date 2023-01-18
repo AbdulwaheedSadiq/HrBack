@@ -9,4 +9,5 @@ public class SalaryDetailsRequestDto {
     private Long employeeId;
     private Boolean isTaxable;
     private Boolean isPensionable;
+    private Long createdBy;
 }

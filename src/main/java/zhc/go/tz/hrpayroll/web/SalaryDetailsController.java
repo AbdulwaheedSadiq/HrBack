@@ -8,19 +8,20 @@ import zhc.go.tz.hrpayroll.dto.bank_details.BankDetailsResponseDto;
 import zhc.go.tz.hrpayroll.dto.salary_details.SalaryDetailsRequestDto;
 import zhc.go.tz.hrpayroll.dto.salary_details.SalaryDetailsResponseDto;
 import zhc.go.tz.hrpayroll.exceptions.ResourceNotFoundException;
-import zhc.go.tz.hrpayroll.model.BankDetails;
-import zhc.go.tz.hrpayroll.model.Employee;
-import zhc.go.tz.hrpayroll.model.SalaryDetails;
-import zhc.go.tz.hrpayroll.model.SalaryScale;
+import zhc.go.tz.hrpayroll.model.*;
 import zhc.go.tz.hrpayroll.services.EmployeeService;
 import zhc.go.tz.hrpayroll.services.SalaryDetailsService;
 import zhc.go.tz.hrpayroll.services.SalaryScaleService;
+import zhc.go.tz.hrpayroll.services.UserLogService;
 import zhc.go.tz.hrpayroll.utils.Commons;
 import zhc.go.tz.hrpayroll.utils.GenericResponse;
 import zhc.go.tz.hrpayroll.utils.Generics;
 import zhc.go.tz.hrpayroll.utils.Mapper;
 import zhc.go.tz.hrpayroll.web.api.SalaryDetailsApi;
 
+import javax.servlet.http.HttpServletRequest;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -47,6 +48,12 @@ public class SalaryDetailsController implements SalaryDetailsApi {
     @Autowired
     private Commons commons;
 
+    @Autowired
+    private UserLogService logService;
+
+    @Autowired
+    private HttpServletRequest http;
+
 
     @Override
     public ResponseEntity<SalaryDetailsResponseDto> Create(SalaryDetailsRequestDto request) throws ResourceNotFoundException {
@@ -69,9 +76,17 @@ public class SalaryDetailsController implements SalaryDetailsApi {
         salaryDetails.setSalaryScale(salaryScale1);
         salaryDetails.setIsTaxable(request.getIsTaxable());
         salaryDetails.setIsPensionable(request.getIsPensionable());
-        // salaryDetails.setCreatedBy(r);
-
+        salaryDetails.setCreatedBy(request.getCreatedBy());
+        salaryDetails.setCreatedDate(LocalDate.now());
         myService.Save(salaryDetails);
+
+        UserLogs log = new UserLogs();
+        log.setUserId(request.getCreatedBy());
+        log.setAction("Registered new Salary Details with the ID " + salaryDetails.getId());
+        log.setCreatedDate(LocalDate.now());
+        log.setHost(http.getRemoteHost());
+        log.setCreatedTime(LocalTime.now().toString());
+        logService.SaveLog(log);
 
         SalaryDetailsResponseDto response = commons.GenerateSalaryDetailsResponse(salaryDetails);
         return ResponseEntity.ok(response);
@@ -119,7 +134,17 @@ public class SalaryDetailsController implements SalaryDetailsApi {
         SalaryDetails salaryDetails = s.get();
         salaryDetails.setIsTaxable(request.getIsTaxable());
         salaryDetails.setIsPensionable(request.getIsPensionable());
+        salaryDetails.setLastModifiedBy(request.getCreatedBy());
+        salaryDetails.setLastModifiedDate(LocalDate.now());
         myService.Save(salaryDetails);
+
+        UserLogs log = new UserLogs();
+        log.setUserId(request.getCreatedBy());
+        log.setAction("Updated Salary Details with the ID " + salaryDetails.getId());
+        log.setCreatedDate(LocalDate.now());
+        log.setHost(http.getRemoteHost());
+        log.setCreatedTime(LocalTime.now().toString());
+        logService.SaveLog(log);
 
         SalaryDetailsResponseDto response = commons.GenerateSalaryDetailsResponse(salaryDetails);
         return ResponseEntity.ok(response);

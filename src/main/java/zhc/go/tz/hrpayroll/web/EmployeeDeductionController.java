@@ -17,7 +17,9 @@ import zhc.go.tz.hrpayroll.utils.Generics;
 import zhc.go.tz.hrpayroll.utils.Mapper;
 import zhc.go.tz.hrpayroll.web.api.EmployeeDeductionApi;
 
+import javax.servlet.http.HttpServletRequest;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -44,6 +46,12 @@ public class EmployeeDeductionController implements EmployeeDeductionApi {
     @Autowired
     private Commons commons;
 
+    @Autowired
+    private UserLogService logService;
+
+    @Autowired
+    private HttpServletRequest http;
+
     @Override
     public ResponseEntity<EmployeeDeductionResponseDto> Create(EmployeeDeductionRequestDto request) throws ResourceNotFoundException {
         Optional<Employee> employee = employeeService.GetById(request.getEmployeeId());
@@ -57,12 +65,20 @@ public class EmployeeDeductionController implements EmployeeDeductionApi {
         Employee employee1 = employee.get();
 
         EmployeeDeduction deduction2 = new EmployeeDeduction();
-        deduction1.setAmount(request.getAmount());
+        deduction2.setAmount(request.getAmount());
         deduction2.setEmployee(employee1);
         deduction2.setDeduction(deduction1);
         deduction2.setCreatedBy(request.getCreatedBy());
         deduction2.setCreatedDate(LocalDate.now());
         myService.Save(deduction2);
+
+        UserLogs log = new UserLogs();
+        log.setUserId(request.getCreatedBy());
+        log.setAction("Registered new Employee Deduction with the ID " + deduction2.getId());
+        log.setCreatedDate(LocalDate.now());
+        log.setHost(http.getRemoteHost());
+        log.setCreatedTime(LocalTime.now().toString());
+        logService.SaveLog(log);
 
         EmployeeDeductionResponseDto response = commons.GenerateEmployeeDeductionResponse(deduction2);
         return ResponseEntity.ok(response);
@@ -112,6 +128,14 @@ public class EmployeeDeductionController implements EmployeeDeductionApi {
         deduction2.setLastModifiedBy(request.getCreatedBy());
         deduction2.setLastModifiedDate(LocalDate.now());
         myService.Save(deduction2);
+
+        UserLogs log = new UserLogs();
+        log.setUserId(request.getCreatedBy());
+        log.setAction("Registered new Employee Deduction with the ID " + deduction2.getId());
+        log.setCreatedDate(LocalDate.now());
+        log.setHost(http.getRemoteHost());
+        log.setCreatedTime(LocalTime.now().toString());
+        logService.SaveLog(log);
 
         EmployeeDeductionResponseDto response = commons.GenerateEmployeeDeductionResponse(deduction2);
         return ResponseEntity.ok(response);

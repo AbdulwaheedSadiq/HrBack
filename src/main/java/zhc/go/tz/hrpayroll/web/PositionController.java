@@ -8,14 +8,18 @@ import zhc.go.tz.hrpayroll.dto.position.PositionRequestDto;
 import zhc.go.tz.hrpayroll.dto.position.PositionResponseDto;
 import zhc.go.tz.hrpayroll.exceptions.ResourceNotFoundException;
 import zhc.go.tz.hrpayroll.model.Position;
+import zhc.go.tz.hrpayroll.model.UserLogs;
 import zhc.go.tz.hrpayroll.services.PositionService;
+import zhc.go.tz.hrpayroll.services.UserLogService;
 import zhc.go.tz.hrpayroll.utils.Commons;
 import zhc.go.tz.hrpayroll.utils.GenericResponse;
 import zhc.go.tz.hrpayroll.utils.Generics;
 import zhc.go.tz.hrpayroll.utils.Mapper;
 import zhc.go.tz.hrpayroll.web.api.PositionApi;
 
+import javax.servlet.http.HttpServletRequest;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -35,6 +39,12 @@ public class PositionController implements PositionApi {
     @Autowired
     private Commons commons;
 
+    @Autowired
+    private UserLogService logService;
+
+    @Autowired
+    private HttpServletRequest http;
+
     @Override
     public ResponseEntity<PositionResponseDto> Create(PositionRequestDto request) {
         Position p = new Position();
@@ -42,6 +52,14 @@ public class PositionController implements PositionApi {
         p.setCreatedBy(p.getCreatedBy());
         p.setCreatedDate(LocalDate.now());
         myService.Save(p);
+
+        UserLogs log = new UserLogs();
+        log.setUserId(request.getCreatedBy());
+        log.setAction("Registered new Position with the ID " + p.getId());
+        log.setCreatedDate(LocalDate.now());
+        log.setHost(http.getRemoteHost());
+        log.setCreatedTime(LocalTime.now().toString());
+        logService.SaveLog(log);
 
         PositionResponseDto response = commons.GeneratePositionResponse(p);
         return ResponseEntity.ok(response);
@@ -88,9 +106,17 @@ public class PositionController implements PositionApi {
 
         Position p = position.get();
         p.setPositionName(request.getPositionName());
-        p.setLastModifiedBy(p.getLastModifiedBy());
+        p.setLastModifiedBy(request.getCreatedBy());
         p.setLastModifiedDate(LocalDate.now());
         myService.Save(p);
+
+        UserLogs log = new UserLogs();
+        log.setUserId(request.getCreatedBy());
+        log.setAction("Updated Position with the ID " + p.getId());
+        log.setCreatedDate(LocalDate.now());
+        log.setHost(http.getRemoteHost());
+        log.setCreatedTime(LocalTime.now().toString());
+        logService.SaveLog(log);
 
         PositionResponseDto response = commons.GeneratePositionResponse(p);
         return ResponseEntity.ok(response);

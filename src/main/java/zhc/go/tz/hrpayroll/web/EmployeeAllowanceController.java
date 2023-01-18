@@ -4,25 +4,23 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
-import zhc.go.tz.hrpayroll.dto.education_details.EducationDetailsResponseDto;
-import zhc.go.tz.hrpayroll.dto.employee.EmployeeResponseDto;
 import zhc.go.tz.hrpayroll.dto.employee_allowance.EmployeeAllowanceRequestDto;
 import zhc.go.tz.hrpayroll.dto.employee_allowance.EmployeeAllowanceResponceDto;
 import zhc.go.tz.hrpayroll.exceptions.ResourceNotFoundException;
-import zhc.go.tz.hrpayroll.model.Allowance;
-import zhc.go.tz.hrpayroll.model.EducationDetails;
-import zhc.go.tz.hrpayroll.model.Employee;
-import zhc.go.tz.hrpayroll.model.EmployeeAllowance;
+import zhc.go.tz.hrpayroll.model.*;
 import zhc.go.tz.hrpayroll.services.AllowanceService;
 import zhc.go.tz.hrpayroll.services.EmployeeAllowanceService;
 import zhc.go.tz.hrpayroll.services.EmployeeService;
+import zhc.go.tz.hrpayroll.services.UserLogService;
 import zhc.go.tz.hrpayroll.utils.Commons;
 import zhc.go.tz.hrpayroll.utils.GenericResponse;
 import zhc.go.tz.hrpayroll.utils.Generics;
 import zhc.go.tz.hrpayroll.utils.Mapper;
 import zhc.go.tz.hrpayroll.web.api.EmployeeAllowanceApi;
 
+import javax.servlet.http.HttpServletRequest;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -49,6 +47,12 @@ public class EmployeeAllowanceController implements EmployeeAllowanceApi {
     @Autowired
     private Commons commons;
 
+    @Autowired
+    private UserLogService logService;
+
+    @Autowired
+    private HttpServletRequest http;
+
 
     @Override
     public ResponseEntity<EmployeeAllowanceResponceDto> Create(EmployeeAllowanceRequestDto request) throws ResourceNotFoundException {
@@ -69,6 +73,14 @@ public class EmployeeAllowanceController implements EmployeeAllowanceApi {
         employeeAllowance.setCreatedDate(LocalDate.now());
         employeeAllowance.setEmployee(employee1);
         employeeAllowance.setAllowance(allowance1);
+
+        UserLogs log = new UserLogs();
+        log.setUserId(request.getCreatedBy());
+        log.setAction("Registered new Employee Allowance Details with the ID " + employeeAllowance.getId());
+        log.setCreatedDate(LocalDate.now());
+        log.setHost(http.getRemoteHost());
+        log.setCreatedTime(LocalTime.now().toString());
+        logService.SaveLog(log);
 
         EmployeeAllowanceResponceDto responce = commons.GenerateEmployeeAllowanceResponse(employeeAllowance);
         return ResponseEntity.ok(responce);
@@ -118,6 +130,14 @@ public class EmployeeAllowanceController implements EmployeeAllowanceApi {
         employeeAllowance1.setAmount(request.getAmount());
         employeeAllowance1.setLastModifiedBy(request.getCreatedBy());
         employeeAllowance1.setLastModifiedDate(LocalDate.now());
+
+        UserLogs log = new UserLogs();
+        log.setUserId(request.getCreatedBy());
+        log.setAction("Updated Employee Allowance Details with the ID " + employeeAllowance1.getId());
+        log.setCreatedDate(LocalDate.now());
+        log.setHost(http.getRemoteHost());
+        log.setCreatedTime(LocalTime.now().toString());
+        logService.SaveLog(log);
 
         EmployeeAllowanceResponceDto responce = commons.GenerateEmployeeAllowanceResponse(employeeAllowance1);
         return ResponseEntity.ok(responce);

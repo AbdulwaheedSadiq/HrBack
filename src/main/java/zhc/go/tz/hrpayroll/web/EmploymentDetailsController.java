@@ -16,7 +16,9 @@ import zhc.go.tz.hrpayroll.utils.Generics;
 import zhc.go.tz.hrpayroll.utils.Mapper;
 import zhc.go.tz.hrpayroll.web.api.EmploymentDetailsApi;
 
+import javax.servlet.http.HttpServletRequest;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -42,6 +44,12 @@ public class EmploymentDetailsController implements EmploymentDetailsApi {
     @Autowired
     private Commons commons;
 
+    @Autowired
+    private UserLogService logService;
+
+    @Autowired
+    private HttpServletRequest http;
+
 
     @Override
     public ResponseEntity<EmploymentDetailsResponseDto> Create(EmploymentDetailsRequestDto request) throws ResourceNotFoundException {
@@ -65,6 +73,14 @@ public class EmploymentDetailsController implements EmploymentDetailsApi {
         e.setCreatedBy(request.getCreatedBy());
         e.setCreatedDate(LocalDate.now());
         myService.Save(e);
+
+        UserLogs log = new UserLogs();
+        log.setUserId(request.getCreatedBy());
+        log.setAction("Registered new Employment Details with the ID " + e.getId());
+        log.setCreatedDate(LocalDate.now());
+        log.setHost(http.getRemoteHost());
+        log.setCreatedTime(LocalTime.now().toString());
+        logService.SaveLog(log);
 
         EmploymentDetailsResponseDto response = commons.GenerateEmployeeDetailsResponse(e);
         return ResponseEntity.ok(response);
@@ -117,6 +133,14 @@ public class EmploymentDetailsController implements EmploymentDetailsApi {
         e.setCreatedBy(request.getCreatedBy());
         e.setCreatedDate(LocalDate.now());
         myService.Save(e);
+
+        UserLogs log = new UserLogs();
+        log.setUserId(request.getCreatedBy());
+        log.setAction("Updated Employment Details with the ID " + e.getId());
+        log.setCreatedDate(LocalDate.now());
+        log.setHost(http.getRemoteHost());
+        log.setCreatedTime(LocalTime.now().toString());
+        logService.SaveLog(log);
 
         EmploymentDetailsResponseDto response = commons.GenerateEmployeeDetailsResponse(e);
         return ResponseEntity.ok(response);

@@ -9,14 +9,18 @@ import zhc.go.tz.hrpayroll.dto.allowance.AllowanceRequestDto;
 import zhc.go.tz.hrpayroll.dto.allowance.AllowanceResponseDto;
 import zhc.go.tz.hrpayroll.exceptions.ResourceNotFoundException;
 import zhc.go.tz.hrpayroll.model.Allowance;
+import zhc.go.tz.hrpayroll.model.UserLogs;
 import zhc.go.tz.hrpayroll.services.AllowanceService;
+import zhc.go.tz.hrpayroll.services.UserLogService;
 import zhc.go.tz.hrpayroll.utils.Commons;
 import zhc.go.tz.hrpayroll.utils.GenericResponse;
 import zhc.go.tz.hrpayroll.utils.Generics;
 import zhc.go.tz.hrpayroll.utils.Mapper;
 import zhc.go.tz.hrpayroll.web.api.AllowanceApi;
 
+import javax.servlet.http.HttpServletRequest;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -36,6 +40,12 @@ public class AllowanceController implements AllowanceApi {
     @Autowired
     private Commons commons;
 
+    @Autowired
+    private UserLogService logService;
+
+    @Autowired
+    private HttpServletRequest http;
+
     @Override
     public ResponseEntity<AllowanceResponseDto> Create(AllowanceRequestDto request) {
 
@@ -46,6 +56,14 @@ public class AllowanceController implements AllowanceApi {
         a.setCreatedBy(request.getCreatedBy());
         a.setCreatedDate(LocalDate.now());
         myService.Save(a);
+
+        UserLogs log = new UserLogs();
+        log.setUserId(request.getCreatedBy());
+        log.setAction("Registered new Allowance with the ID " + a.getId());
+        log.setCreatedDate(LocalDate.now());
+        log.setHost(http.getRemoteHost());
+        log.setCreatedTime(LocalTime.now().toString());
+        logService.SaveLog(log);
 
         AllowanceResponseDto response = commons.GenerateAllowanceResponse(a);
         return ResponseEntity.ok(response);
@@ -100,6 +118,14 @@ public class AllowanceController implements AllowanceApi {
         a.setLastModifiedBy(request.getCreatedBy());
         a.setLastModifiedDate(LocalDate.now());
         myService.Save(a);
+
+        UserLogs log = new UserLogs();
+        log.setUserId(request.getCreatedBy());
+        log.setAction("Updated new Allowance with the ID " + a.getId());
+        log.setCreatedDate(LocalDate.now());
+        log.setHost(http.getRemoteHost());
+        log.setCreatedTime(LocalTime.now().toString());
+        logService.SaveLog(log);
 
         AllowanceResponseDto response = commons.GenerateAllowanceResponse(a);
         return ResponseEntity.ok(response);

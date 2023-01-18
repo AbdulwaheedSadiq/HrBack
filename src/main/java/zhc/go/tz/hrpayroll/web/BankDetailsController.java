@@ -11,16 +11,20 @@ import zhc.go.tz.hrpayroll.exceptions.ResourceNotFoundException;
 import zhc.go.tz.hrpayroll.model.Bank;
 import zhc.go.tz.hrpayroll.model.BankDetails;
 import zhc.go.tz.hrpayroll.model.Employee;
+import zhc.go.tz.hrpayroll.model.UserLogs;
 import zhc.go.tz.hrpayroll.services.BankDetailsService;
 import zhc.go.tz.hrpayroll.services.BankService;
 import zhc.go.tz.hrpayroll.services.EmployeeService;
+import zhc.go.tz.hrpayroll.services.UserLogService;
 import zhc.go.tz.hrpayroll.utils.Commons;
 import zhc.go.tz.hrpayroll.utils.GenericResponse;
 import zhc.go.tz.hrpayroll.utils.Generics;
 import zhc.go.tz.hrpayroll.utils.Mapper;
 import zhc.go.tz.hrpayroll.web.api.BankDetailsApi;
 
+import javax.servlet.http.HttpServletRequest;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -46,6 +50,12 @@ public class BankDetailsController implements BankDetailsApi {
     @Autowired
     private Commons commons;
 
+    @Autowired
+    private UserLogService logService;
+
+    @Autowired
+    private HttpServletRequest http;
+
     @Override
     public ResponseEntity<BankDetailsResponseDto> Create(BankDetailsRequestDto request) throws ResourceNotFoundException {
         Optional<Bank> bank = bankService.GetById(request.getBankId());
@@ -68,6 +78,14 @@ public class BankDetailsController implements BankDetailsApi {
             bankDetails.setEmployee(employee1);
             bankDetails.setBank(bank1);
             myService.Save(bankDetails);
+
+            UserLogs log = new UserLogs();
+            log.setUserId(request.getCreatedBy());
+            log.setAction("Registered new Bank Details with the ID " + bankDetails.getId());
+            log.setCreatedDate(LocalDate.now());
+            log.setHost(http.getRemoteHost());
+            log.setCreatedTime(LocalTime.now().toString());
+            logService.SaveLog(log);
 
             BankDetailsResponseDto response = commons.GenerateBankDetailsResponse(bankDetails);
         return ResponseEntity.ok(response);
@@ -117,6 +135,14 @@ public class BankDetailsController implements BankDetailsApi {
         b1.setAccountNumber(request.getAccountNumber());
         b1.setCreatedDate(LocalDate.now());
         myService.Save(b1);
+
+        UserLogs log = new UserLogs();
+        log.setUserId(request.getCreatedBy());
+        log.setAction("Updated Bank Details with the ID " + b1.getId());
+        log.setCreatedDate(LocalDate.now());
+        log.setHost(http.getRemoteHost());
+        log.setCreatedTime(LocalTime.now().toString());
+        logService.SaveLog(log);
 
         BankDetailsResponseDto response = commons.GenerateBankDetailsResponse(b1);
         return ResponseEntity.ok(response);

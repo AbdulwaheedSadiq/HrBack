@@ -3,6 +3,7 @@ package zhc.go.tz.hrpayroll.services;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import zhc.go.tz.hrpayroll.model.Employee;
 import zhc.go.tz.hrpayroll.model.EmployeeDeduction;
 import zhc.go.tz.hrpayroll.model.SalaryDetails;
 import zhc.go.tz.hrpayroll.repository.EmployeeDeductionRepository;
@@ -26,6 +27,10 @@ public class SalaryDetailsService {
 
     public Optional<SalaryDetails> GetById(Long id) {
         return repo.findById(id);
+    }
+
+    public List<SalaryDetails> GetByEmployeeId(Employee e) {
+        return repo.findByEmployee(e);
     }
 
     public Long GetTotal(){

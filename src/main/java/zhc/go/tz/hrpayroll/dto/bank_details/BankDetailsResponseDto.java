@@ -1,10 +1,12 @@
 package zhc.go.tz.hrpayroll.dto.bank_details;
 
-import zhc.go.tz.hrpayroll.dto.banks.BankResponseDto;
-
+import lombok.Data;
+import zhc.go.tz.hrpayroll.model.Bank;
+import zhc.go.tz.hrpayroll.model.Employee;
+@Data
 public class BankDetailsResponseDto {
 
-    private Long employeeId;
-    private BankResponseDto bank;
+    private Employee employee;
+    private Bank bank;
     private String accountNumber;
 }

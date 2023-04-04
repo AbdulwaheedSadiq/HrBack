@@ -30,6 +30,10 @@ public interface SalaryDetailsApi {
     @RequestMapping(value = "/{id}", method = RequestMethod.GET, produces = "application/json")
     public ResponseEntity<SalaryDetailsResponseDto> GetById(@PathVariable Long id) throws ResourceNotFoundException;
 
+    @ApiOperation(value = "Get Salary Details By Employee Id", notes = "Get Salary Details By Employee Id")
+    @RequestMapping(value = "/EmpSalary/{id}", method = RequestMethod.GET, produces = "application/json")
+    public ResponseEntity<GenericResponse<List<SalaryDetailsResponseDto>>> GetSalaryByEmployeeId(@PathVariable Long id) throws ResourceNotFoundException;
+
     @ApiOperation(value = "Update Salary Details", notes = "Salary Details")
     @RequestMapping(value = "/{id}", method = RequestMethod.PUT, produces = "application/json", consumes = "application/json")
     public ResponseEntity<?> Update(@Valid @RequestBody SalaryDetailsRequestDto request, @PathVariable Long id)

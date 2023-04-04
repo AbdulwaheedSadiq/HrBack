@@ -110,6 +110,31 @@ public class BankDetailsController implements BankDetailsApi {
     }
 
     @Override
+    public ResponseEntity<GenericResponse<List<BankDetailsResponseDto>>> GetEmployeeBankDetails(Long id) throws ResourceNotFoundException {
+
+        Optional<Employee> employee = employeeService.GetById(id);
+
+        if(!employee.isPresent()){
+            throw  new ResourceNotFoundException("Bank Details with provided Employee ID [" + id + "] does not exist.");
+        }
+
+        List<BankDetails> bankDetails = myService.GetByEmployee(employee.get());
+        List<BankDetailsResponseDto> response = new ArrayList<>();
+
+        for (BankDetails b : bankDetails){
+            BankDetailsResponseDto resp = commons.GenerateBankDetailsResponse(b);
+            response.add(resp);
+        }
+
+        GenericResponse<List<BankDetailsResponseDto>> r = new GenericResponse<>();
+        Integer total = myService.GetTotal().intValue();
+        r.setTotalItems(total);
+        r.setTotalPages(generics.GetTotalNumberOfPages(total));
+        r.setData(response);
+        return ResponseEntity.ok(r);
+    }
+
+    @Override
     public ResponseEntity<BankDetailsResponseDto> GetById(Long id) throws ResourceNotFoundException {
         Optional<BankDetails> bankDetails = myService.GetById(id);
 

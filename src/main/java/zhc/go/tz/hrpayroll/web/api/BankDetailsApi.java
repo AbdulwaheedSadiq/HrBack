@@ -26,6 +26,10 @@ public interface BankDetailsApi {
     @RequestMapping(value = "", method = RequestMethod.GET, produces = "application/json")
     public ResponseEntity<GenericResponse<List<BankDetailsResponseDto>>> GetAll(@RequestParam(defaultValue = "0", required = false) int page, @RequestParam(defaultValue = "10", required = false) int size);
 
+    @ApiOperation(value = "View All Bank Details By Employee", notes = "View All Bank Details By Employee")
+    @RequestMapping(value = "empBankDetails/{id}", method = RequestMethod.GET, produces = "application/json")
+    public ResponseEntity<GenericResponse<List<BankDetailsResponseDto>>> GetEmployeeBankDetails(@PathVariable Long id) throws ResourceNotFoundException;
+
 
     @ApiOperation(value = "Get Bank Details By Id", notes = "Get Bank Details By Id")
     @RequestMapping(value = "/{id}", method = RequestMethod.GET, produces = "application/json")

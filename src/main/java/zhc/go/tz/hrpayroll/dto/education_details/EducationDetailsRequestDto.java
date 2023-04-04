@@ -9,7 +9,7 @@ public class EducationDetailsRequestDto {
     private String school;
     private String country;
     private Integer startYear;
-    private Integer EndYear;
+    private Integer endYear;
     private String certificate;
     private Boolean isCurrent;
     private Long createdBy;

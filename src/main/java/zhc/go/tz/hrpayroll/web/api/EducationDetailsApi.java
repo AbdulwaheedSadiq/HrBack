@@ -27,6 +27,10 @@ public interface EducationDetailsApi {
     @RequestMapping(value = "/{id}", method = RequestMethod.GET, produces = "application/json")
     public ResponseEntity<EducationDetailsResponseDto> GetById(@PathVariable Long id) throws ResourceNotFoundException;
 
+    @ApiOperation(value = "Get Education Details By Id", notes = "Get Education Details By Id")
+    @RequestMapping(value = "/eduDetails/{id}", method = RequestMethod.GET, produces = "application/json")
+    public ResponseEntity<List<EducationDetailsResponseDto>> GetByEmployeeId(@PathVariable Long id) throws ResourceNotFoundException;
+
     @ApiOperation(value = "Update Education Details", notes = "Education Details")
     @RequestMapping(value = "/{id}", method = RequestMethod.PUT, produces = "application/json", consumes = "application/json")
     public ResponseEntity<?> Update(@Valid @RequestBody EducationDetailsRequestDto request, @PathVariable Long id)

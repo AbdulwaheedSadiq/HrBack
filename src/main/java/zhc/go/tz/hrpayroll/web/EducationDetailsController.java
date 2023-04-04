@@ -6,7 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 import zhc.go.tz.hrpayroll.dto.education_details.EducationDetailsRequestDto;
 import zhc.go.tz.hrpayroll.dto.education_details.EducationDetailsResponseDto;
-import zhc.go.tz.hrpayroll.dto.employee.EmployeeResponseDto;
+import zhc.go.tz.hrpayroll.dto.salary_details.SalaryDetailsResponseDto;
 import zhc.go.tz.hrpayroll.exceptions.ResourceNotFoundException;
 import zhc.go.tz.hrpayroll.model.EducationDetails;
 import zhc.go.tz.hrpayroll.model.Employee;
@@ -72,7 +72,7 @@ public class EducationDetailsController implements EducationDetailsApi {
         e.setCreatedDate(LocalDate.now());
         e.setEmployee(employee1);
         myService.Save(e);
-
+        System.out.println(e);
         UserLogs log = new UserLogs();
         log.setUserId(request.getCreatedBy());
         log.setAction("Registered new Education Details with the ID " + e.getId());
@@ -116,6 +116,31 @@ public class EducationDetailsController implements EducationDetailsApi {
         EducationDetailsResponseDto response = commons.GenerateEducationDetailsResponse(e);
         return ResponseEntity.ok(response);
 
+    }
+
+    @Override
+    public ResponseEntity<List<EducationDetailsResponseDto>> GetByEmployeeId(Long id) throws ResourceNotFoundException {
+        Optional<Employee> employee = employeeService.GetById(id);
+        if(!employee.isPresent()){
+            throw  new ResourceNotFoundException("Employee Details with provided ID [" + id + "] does not exist.");
+        }
+
+        List<EducationDetails> educationDetails = myService.GetByEmployee(employee.get());
+
+        List<EducationDetailsResponseDto> responseDtos = new ArrayList<>();
+        for(EducationDetails e : educationDetails){
+
+            EducationDetailsResponseDto resp = commons.GenerateEducationDetailsResponse(e);
+            responseDtos.add(resp);
+
+
+        }
+//        GenericResponse<List<EducationDetailsResponseDto>> res = new GenericResponse<>();
+//        Integer total = myService.GetTotal().intValue();
+//        res.setTotalItems(total);
+//        res.setTotalPages(generics.GetTotalNumberOfPages(total));
+//        res.setData(responseDtos);
+        return ResponseEntity.ok(responseDtos);
     }
 
     @Override

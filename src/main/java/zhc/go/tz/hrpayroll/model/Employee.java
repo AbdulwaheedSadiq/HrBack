@@ -47,7 +47,7 @@ public class Employee extends Auditable<Long> implements Serializable {
     private String email;
 
     @Column(name = "is_declared", nullable = false)
-    private Boolean isDeclared;
+    private Boolean isDeclared = false;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "employee_status", nullable = false)

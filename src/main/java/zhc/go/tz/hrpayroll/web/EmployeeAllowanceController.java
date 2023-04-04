@@ -68,11 +68,11 @@ public class EmployeeAllowanceController implements EmployeeAllowanceApi {
         Employee employee1 = employee.get();
 
         EmployeeAllowance employeeAllowance = new EmployeeAllowance();
-        employeeAllowance.setAmount(request.getAmount());
         employeeAllowance.setCreatedBy(request.getCreatedBy());
         employeeAllowance.setCreatedDate(LocalDate.now());
         employeeAllowance.setEmployee(employee1);
         employeeAllowance.setAllowance(allowance1);
+        myService.Save(employeeAllowance);
 
         UserLogs log = new UserLogs();
         log.setUserId(request.getCreatedBy());
@@ -119,6 +119,31 @@ public class EmployeeAllowanceController implements EmployeeAllowanceApi {
     }
 
     @Override
+    public ResponseEntity<GenericResponse<List<EmployeeAllowanceResponceDto>>> GetByEmployeeId(Long id) throws ResourceNotFoundException {
+        Optional<Employee> employee = employeeService.GetById(id);
+
+        if(!employee.isPresent()){
+            throw  new ResourceNotFoundException("Employee Allowance with provided ID [" + id + "] does not exist.");
+        }
+
+        List<EmployeeAllowance> employeeAllowances = myService.GetByEmployeeId(employee.get());
+        List<EmployeeAllowanceResponceDto> responceDtos = new ArrayList<>();
+        for(EmployeeAllowance e : employeeAllowances){
+            EmployeeAllowanceResponceDto resp = commons.GenerateEmployeeAllowanceResponse(e);
+            responceDtos.add(resp);
+        }
+
+
+        GenericResponse<List<EmployeeAllowanceResponceDto>> e = new GenericResponse<>();
+        Integer total = myService.GetTotal().intValue();
+        e.setTotalItems(total);
+        e.setTotalPages(generics.GetTotalNumberOfPages(total));
+        e.setData(responceDtos);
+        return ResponseEntity.ok(e);
+
+    }
+
+    @Override
     public ResponseEntity<?> Update(EmployeeAllowanceRequestDto request, Long id) throws ResourceNotFoundException {
         Optional<EmployeeAllowance> employeeAllowance = myService.GetById(id);
 
@@ -127,7 +152,6 @@ public class EmployeeAllowanceController implements EmployeeAllowanceApi {
         }
 
         EmployeeAllowance employeeAllowance1 = employeeAllowance.get();
-        employeeAllowance1.setAmount(request.getAmount());
         employeeAllowance1.setLastModifiedBy(request.getCreatedBy());
         employeeAllowance1.setLastModifiedDate(LocalDate.now());
 

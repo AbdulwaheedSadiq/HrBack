@@ -4,8 +4,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
-import zhc.go.tz.hrpayroll.dto.employee_allowance.EmployeeAllowanceRequestDto;
-import zhc.go.tz.hrpayroll.dto.employee_allowance.EmployeeAllowanceResponceDto;
 import zhc.go.tz.hrpayroll.dto.employee_deduction.EmployeeDeductionRequestDto;
 import zhc.go.tz.hrpayroll.dto.employee_deduction.EmployeeDeductionResponseDto;
 import zhc.go.tz.hrpayroll.exceptions.ResourceNotFoundException;
@@ -65,7 +63,6 @@ public class EmployeeDeductionController implements EmployeeDeductionApi {
         Employee employee1 = employee.get();
 
         EmployeeDeduction deduction2 = new EmployeeDeduction();
-        deduction2.setAmount(request.getAmount());
         deduction2.setEmployee(employee1);
         deduction2.setDeduction(deduction1);
         deduction2.setCreatedBy(request.getCreatedBy());
@@ -116,6 +113,29 @@ public class EmployeeDeductionController implements EmployeeDeductionApi {
     }
 
     @Override
+    public ResponseEntity<GenericResponse<List<EmployeeDeductionResponseDto>>> GetByEmployeeId(Long id) throws ResourceNotFoundException {
+        Optional<Employee> employee = employeeService.GetById(id);
+
+        if(!employee.isPresent()){
+            throw  new ResourceNotFoundException("Employee Details with provided ID [" + id + "] does not exist.");
+        }
+
+        List<EmployeeDeduction> employeeDeductions = myService.GetByEmployeeId(employee.get());
+        List<EmployeeDeductionResponseDto> responseDtos = new ArrayList<>();
+        for(EmployeeDeduction e : employeeDeductions){
+            EmployeeDeductionResponseDto response = commons.GenerateEmployeeDeductionResponse(e);
+            responseDtos.add(response);
+        }
+
+        GenericResponse<List<EmployeeDeductionResponseDto>> e = new GenericResponse<>();
+        Integer total = myService.GetTotal().intValue();
+        e.setTotalItems(total);
+        e.setTotalPages(generics.GetTotalNumberOfPages(total));
+        e.setData(responseDtos);
+        return ResponseEntity.ok(e);
+    }
+
+    @Override
     public ResponseEntity<?> Update(EmployeeDeductionRequestDto request, Long id) throws ResourceNotFoundException {
         Optional<EmployeeDeduction> employeeDeduction = myService.GetById(id);
 
@@ -124,7 +144,6 @@ public class EmployeeDeductionController implements EmployeeDeductionApi {
         }
 
         EmployeeDeduction deduction2 = employeeDeduction.get();
-        deduction2.setAmount(request.getAmount());
         deduction2.setLastModifiedBy(request.getCreatedBy());
         deduction2.setLastModifiedDate(LocalDate.now());
         myService.Save(deduction2);

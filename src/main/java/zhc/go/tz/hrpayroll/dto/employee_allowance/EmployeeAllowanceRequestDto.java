@@ -6,6 +6,5 @@ import lombok.Data;
 public class EmployeeAllowanceRequestDto {
     private Long employeeId;
     private Long allowanceId;
-    private Double amount;
     private Long createdBy;
 }

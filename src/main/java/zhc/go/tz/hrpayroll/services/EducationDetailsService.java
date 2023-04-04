@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import zhc.go.tz.hrpayroll.model.Deduction;
 import zhc.go.tz.hrpayroll.model.EducationDetails;
+import zhc.go.tz.hrpayroll.model.Employee;
 import zhc.go.tz.hrpayroll.repository.DeductionRepository;
 import zhc.go.tz.hrpayroll.repository.EducationDetailsRepository;
 
@@ -27,6 +28,10 @@ public class EducationDetailsService {
 
     public Optional<EducationDetails> GetById(Long id) {
         return repo.findById(id);
+    }
+
+    public List<EducationDetails> GetByEmployee(Employee e) {
+        return repo.findByEmployee(e);
     }
 
     public Long GetTotal(){

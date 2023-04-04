@@ -29,6 +29,10 @@ public interface EmployeeAllowanceApi {
     @RequestMapping(value = "/{id}", method = RequestMethod.GET, produces = "application/json")
     public ResponseEntity<EmployeeAllowanceResponceDto> GetById(@PathVariable Long id) throws ResourceNotFoundException;
 
+    @ApiOperation(value = "Get Employee Allowance By Employee Id", notes = "Get Employee Allowance By Employee Id")
+    @RequestMapping(value = "/empAllowance/{id}", method = RequestMethod.GET, produces = "application/json")
+    ResponseEntity<GenericResponse<List<EmployeeAllowanceResponceDto>>> GetByEmployeeId(@PathVariable Long id) throws ResourceNotFoundException;
+
     @ApiOperation(value = "Update Employee Allowance", notes = "Employee Allowance")
     @RequestMapping(value = "/{id}", method = RequestMethod.PUT, produces = "application/json", consumes = "application/json")
     public ResponseEntity<?> Update(@Valid @RequestBody EmployeeAllowanceRequestDto request, @PathVariable Long id)

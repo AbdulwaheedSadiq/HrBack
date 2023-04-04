@@ -4,8 +4,6 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import zhc.go.tz.hrpayroll.dto.employee_allowance.EmployeeAllowanceRequestDto;
-import zhc.go.tz.hrpayroll.dto.employee_allowance.EmployeeAllowanceResponceDto;
 import zhc.go.tz.hrpayroll.dto.employee_deduction.EmployeeDeductionRequestDto;
 import zhc.go.tz.hrpayroll.dto.employee_deduction.EmployeeDeductionResponseDto;
 import zhc.go.tz.hrpayroll.exceptions.ResourceNotFoundException;
@@ -28,6 +26,10 @@ public interface EmployeeDeductionApi {
     @ApiOperation(value = "Get Employee Deduction By Id", notes = "Get Employee Deduction By Id")
     @RequestMapping(value = "/{id}", method = RequestMethod.GET, produces = "application/json")
     public ResponseEntity<EmployeeDeductionResponseDto> GetById(@PathVariable Long id) throws ResourceNotFoundException;
+
+    @ApiOperation(value = "Get Employee Deduction By Employee Id", notes = "Get Employee Deduction By Employee Id")
+    @RequestMapping(value = "/empDeduction/{id}", method = RequestMethod.GET, produces = "application/json")
+    public ResponseEntity<GenericResponse<List<EmployeeDeductionResponseDto>>> GetByEmployeeId(@PathVariable Long id) throws ResourceNotFoundException;
 
     @ApiOperation(value = "Update Employee Deduction", notes = "Employee Deduction")
     @RequestMapping(value = "/{id}", method = RequestMethod.PUT, produces = "application/json", consumes = "application/json")

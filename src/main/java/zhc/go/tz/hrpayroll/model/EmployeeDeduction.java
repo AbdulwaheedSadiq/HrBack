@@ -41,6 +41,6 @@ public class EmployeeDeduction extends Auditable<Long> implements Serializable {
     @lombok.ToString.Exclude
     private Deduction deduction;
 
-    @Column(name = "amount", nullable = false)
-    private Double amount;
+//    @Column(name = "amount", nullable = false)
+//    private Double amount;
 }

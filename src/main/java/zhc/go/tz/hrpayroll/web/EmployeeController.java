@@ -60,6 +60,7 @@ public class EmployeeController implements EmployeeApi {
         e.setIsDeclared(request.getIsDeclared());
         e.setCreatedBy(request.getCreatedBy());
         e.setCreatedDate(LocalDate.now());
+        e.setEmployeeStatus(EmployeeStatusEnum.ACTIVE);
         myService.Save(e);
 
         UserLogs log = new UserLogs();

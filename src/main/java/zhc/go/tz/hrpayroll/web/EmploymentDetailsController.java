@@ -105,6 +105,28 @@ public class EmploymentDetailsController implements EmploymentDetailsApi {
     }
 
     @Override
+    public ResponseEntity<GenericResponse<List<EmploymentDetailsResponseDto>>> GetEmployeeEmploymentDetails(Long id) throws ResourceNotFoundException {
+        Optional<Employee> employee = employeeService.GetById(id);
+        if(!employee.isPresent()){
+            throw  new ResourceNotFoundException("Employee with provided ID [" + id + "] does not exist.");
+        }
+
+        List<EmploymentDetails> employmentDetails = myService.GetByEmployee(employee.get());
+        List<EmploymentDetailsResponseDto> response = new ArrayList<>();
+        for(EmploymentDetails e : employmentDetails){
+            EmploymentDetailsResponseDto resp = commons.GenerateEmployeeDetailsResponse(e);
+            response.add(resp);
+        }
+
+        GenericResponse<List<EmploymentDetailsResponseDto>> e = new GenericResponse<>();
+        Integer total = myService.GetTotal().intValue();
+        e.setTotalItems(total);
+        e.setTotalPages(generics.GetTotalNumberOfPages(total));
+        e.setData(response);
+        return ResponseEntity.ok(e);
+    }
+
+    @Override
     public ResponseEntity<EmploymentDetailsResponseDto> GetById(Long id) throws ResourceNotFoundException {
         Optional<EmploymentDetails> employmentDetails = myService.GetById(id);
 

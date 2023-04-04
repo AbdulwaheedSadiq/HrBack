@@ -38,8 +38,6 @@ public class EmployeeAllowance extends Auditable<Long> implements Serializable {
     @lombok.ToString.Exclude
     private Allowance allowance;
 
-    @Column(name = "amount", nullable = false)
-    private Double amount;
 
 
 }

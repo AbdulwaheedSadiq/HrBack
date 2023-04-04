@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import zhc.go.tz.hrpayroll.model.BankDetails;
+import zhc.go.tz.hrpayroll.model.Employee;
 import zhc.go.tz.hrpayroll.repository.BankDetailsRepository;
 
 import java.util.List;
@@ -24,6 +25,11 @@ public class BankDetailsService {
 
     public Optional<BankDetails> GetById(Long id) {
         return repo.findById(id);
+    }
+
+    public List<BankDetails> GetByEmployee(Employee e) {
+
+        return repo.findByEmployee(e);
     }
 
     public Long GetTotal(){

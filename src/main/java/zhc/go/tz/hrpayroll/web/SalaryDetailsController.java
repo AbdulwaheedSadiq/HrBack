@@ -4,7 +4,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
-import zhc.go.tz.hrpayroll.dto.bank_details.BankDetailsResponseDto;
 import zhc.go.tz.hrpayroll.dto.salary_details.SalaryDetailsRequestDto;
 import zhc.go.tz.hrpayroll.dto.salary_details.SalaryDetailsResponseDto;
 import zhc.go.tz.hrpayroll.exceptions.ResourceNotFoundException;
@@ -57,7 +56,7 @@ public class SalaryDetailsController implements SalaryDetailsApi {
 
     @Override
     public ResponseEntity<SalaryDetailsResponseDto> Create(SalaryDetailsRequestDto request) throws ResourceNotFoundException {
-        Optional<SalaryScale> salaryScale = salaryScaleService.GetById(request.getEmployeeId());
+        Optional<SalaryScale> salaryScale = salaryScaleService.GetById(request.getSalaryScaleId());
 
         Optional<Employee> employee = employeeService.GetById(request.getEmployeeId());
 
@@ -122,6 +121,32 @@ public class SalaryDetailsController implements SalaryDetailsApi {
         SalaryDetailsResponseDto response = commons.GenerateSalaryDetailsResponse(s);
         return  ResponseEntity.ok(response);
     }
+
+    @Override
+    public ResponseEntity<GenericResponse<List<SalaryDetailsResponseDto>>> GetSalaryByEmployeeId(Long id) throws ResourceNotFoundException {
+
+        Optional<Employee> employee = employeeService.GetById(id);
+
+        if(!employee.isPresent()){
+            throw  new ResourceNotFoundException(" Employee with ID [" + id + "] does not exist.");
+        }
+
+        List<SalaryDetails> salaries = myService.GetByEmployeeId(employee.get());
+
+        List<SalaryDetailsResponseDto> response = new ArrayList<>();
+        for (SalaryDetails s : salaries){
+            SalaryDetailsResponseDto resp = commons.GenerateSalaryDetailsResponse(s);
+            response.add(resp);
+        }
+
+        GenericResponse<List<SalaryDetailsResponseDto>> r = new GenericResponse<>();
+        Integer total = myService.GetTotal().intValue();
+        r.setTotalItems(total);
+        r.setTotalPages(generics.GetTotalNumberOfPages(total));
+        r.setData(response);
+        return ResponseEntity.ok(r);
+    }
+
 
     @Override
     public ResponseEntity<?> Update(SalaryDetailsRequestDto request, Long id) throws ResourceNotFoundException {

@@ -7,6 +7,5 @@ import zhc.go.tz.hrpayroll.model.Deduction;
 public class EmployeeDeductionResponseDto {
     private Long employeeId;
     private Deduction deduction;
-    private Double amount;
     private Long createdBy;
 }

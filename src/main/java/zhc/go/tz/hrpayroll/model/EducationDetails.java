@@ -40,7 +40,7 @@ public class EducationDetails extends Auditable<Long> implements Serializable {
     private Integer startYear;
 
     @Column(name = "end_year", nullable = false)
-    private Integer EndYear;
+    private Integer endYear;
 
     @Column(name = "certificate", nullable = false,columnDefinition = "TEXT")
     private String certificate;

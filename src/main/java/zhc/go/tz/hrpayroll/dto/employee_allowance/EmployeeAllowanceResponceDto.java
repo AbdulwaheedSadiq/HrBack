@@ -7,5 +7,4 @@ import zhc.go.tz.hrpayroll.dto.allowance.AllowanceResponseDto;
 public class EmployeeAllowanceResponceDto {
     private Long employeeId;
     private AllowanceResponseDto allowance;
-    private Double amount;
 }

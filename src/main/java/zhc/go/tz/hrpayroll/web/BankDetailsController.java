@@ -150,14 +150,26 @@ public class BankDetailsController implements BankDetailsApi {
     @Override
     public ResponseEntity<BankDetailsResponseDto> Update(BankDetailsRequestDto request, Long id) throws ResourceNotFoundException {
         Optional<BankDetails> bankDetails = myService.GetById(id);
+        Optional<Employee> employee = employeeService.GetById(request.getEmployeeId());
+        Optional<Bank> bank = bankService.GetById(request.getBankId());
 
         if(!bankDetails.isPresent()){
             throw  new ResourceNotFoundException("Bank Details with provided ID [" + id + "] does not exist.");
+        }else
+        if(!bank.isPresent()){
+            throw  new ResourceNotFoundException("Bank with provided ID [" + request.getBankId() + "] does not exist.");
+        } else if (!employee.isPresent()) {
+            throw  new ResourceNotFoundException("Employee with provided ID [" + request.getEmployeeId() + "] does not exist.");
         }
+
+        Bank bank1 = bank.get();
+        Employee employee1 = employee.get();
 
         BankDetails b1 = bankDetails.get();
 
         b1.setAccountNumber(request.getAccountNumber());
+        b1.setEmployee(employee1);
+        b1.setBank(bank1);
         b1.setCreatedDate(LocalDate.now());
         myService.Save(b1);
 

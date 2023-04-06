@@ -5,6 +5,7 @@ import zhc.go.tz.hrpayroll.model.Deduction;
 
 @Data
 public class EmployeeDeductionResponseDto {
+    private Long id;
     private Long employeeId;
     private Deduction deduction;
     private Long createdBy;

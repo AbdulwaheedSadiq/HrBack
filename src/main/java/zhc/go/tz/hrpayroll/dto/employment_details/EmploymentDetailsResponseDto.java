@@ -9,6 +9,7 @@ import java.util.Date;
 
 @Data
 public class EmploymentDetailsResponseDto {
+    private Long id;
     private Employee employee;
     private Position position;
     private ZoneEnum zone;

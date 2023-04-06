@@ -5,6 +5,7 @@ import zhc.go.tz.hrpayroll.dto.allowance.AllowanceResponseDto;
 
 @Data
 public class EmployeeAllowanceResponceDto {
+    private Long id;
     private Long employeeId;
     private AllowanceResponseDto allowance;
 }

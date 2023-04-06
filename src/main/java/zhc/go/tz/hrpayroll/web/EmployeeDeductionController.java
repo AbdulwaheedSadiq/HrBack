@@ -138,13 +138,21 @@ public class EmployeeDeductionController implements EmployeeDeductionApi {
     @Override
     public ResponseEntity<?> Update(EmployeeDeductionRequestDto request, Long id) throws ResourceNotFoundException {
         Optional<EmployeeDeduction> employeeDeduction = myService.GetById(id);
+        Optional<Employee> employee = employeeService.GetById(request.getEmployeeId());
+        Optional<Deduction> deduction = deductionService.GetById(request.getDeductionId());
 
         if(!employeeDeduction.isPresent()){
             throw  new ResourceNotFoundException("Employee Deduction with provided ID [" + id + "] does not exist.");
+        }else if(!employee.isPresent()){
+            throw  new ResourceNotFoundException("Employee deduction with employee ID [" + id + "] does not exist.");
+        }else if(!deduction.isPresent()){
+            throw  new ResourceNotFoundException("Employee deduction with employee ID [" + request.getDeductionId() + "] does not exist.");
         }
 
         EmployeeDeduction deduction2 = employeeDeduction.get();
+        deduction2.setEmployee(employee.get());
         deduction2.setLastModifiedBy(request.getCreatedBy());
+        deduction2.setDeduction(deduction.get());
         deduction2.setLastModifiedDate(LocalDate.now());
         myService.Save(deduction2);
 

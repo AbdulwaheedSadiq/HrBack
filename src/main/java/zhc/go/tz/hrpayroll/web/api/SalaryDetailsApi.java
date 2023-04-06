@@ -36,6 +36,6 @@ public interface SalaryDetailsApi {
 
     @ApiOperation(value = "Update Salary Details", notes = "Salary Details")
     @RequestMapping(value = "/{id}", method = RequestMethod.PUT, produces = "application/json", consumes = "application/json")
-    public ResponseEntity<?> Update(@Valid @RequestBody SalaryDetailsRequestDto request, @PathVariable Long id)
+    public ResponseEntity<?> Update(@Valid @RequestBody SalaryDetailsRequestDto request,@PathVariable Long id)
             throws ResourceNotFoundException;
 }

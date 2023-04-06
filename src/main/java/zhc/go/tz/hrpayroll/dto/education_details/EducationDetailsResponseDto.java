@@ -5,6 +5,7 @@ import zhc.go.tz.hrpayroll.enums.EducationLevelEnum;
 
 @Data
 public class EducationDetailsResponseDto {
+    private Long id;
     private EducationLevelEnum level;
     private String school;
     private String country;

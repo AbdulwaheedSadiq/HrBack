@@ -146,14 +146,26 @@ public class EmployeeAllowanceController implements EmployeeAllowanceApi {
     @Override
     public ResponseEntity<?> Update(EmployeeAllowanceRequestDto request, Long id) throws ResourceNotFoundException {
         Optional<EmployeeAllowance> employeeAllowance = myService.GetById(id);
-
+        Optional<Allowance> allowance = allowanceService.GetById(request.getAllowanceId());
+        Optional<Employee> employee = employeeService.GetById(request.getEmployeeId());
         if(!employeeAllowance.isPresent()){
             throw  new ResourceNotFoundException("Employee Allowance with provided ID [" + id + "] does not exist.");
         }
+        if(!employee.isPresent()){
+            throw  new ResourceNotFoundException("Employee Allowance with employee ID [" + id + "] does not exist.");
+        }
+        if(!allowance.isPresent()){
+            throw  new ResourceNotFoundException("Employee Allowance with allowance ID [" + id + "] does not exist.");
+        }
+
+
 
         EmployeeAllowance employeeAllowance1 = employeeAllowance.get();
+        employeeAllowance1.setEmployee(employee.get());
+        employeeAllowance1.setAllowance(allowance.get());
         employeeAllowance1.setLastModifiedBy(request.getCreatedBy());
         employeeAllowance1.setLastModifiedDate(LocalDate.now());
+        myService.Save(employeeAllowance1);
 
         UserLogs log = new UserLogs();
         log.setUserId(request.getCreatedBy());

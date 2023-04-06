@@ -3,6 +3,7 @@ package zhc.go.tz.hrpayroll.dto.employee;
 import lombok.Data;
 import zhc.go.tz.hrpayroll.enums.EmployeeStatusEnum;
 import zhc.go.tz.hrpayroll.enums.GenderEnum;
+import zhc.go.tz.hrpayroll.model.SalaryDetails;
 
 @Data
 public class EmployeeResponseDto {
@@ -12,10 +13,8 @@ public class EmployeeResponseDto {
     private GenderEnum gender;
     private String mobile;
     private String email;
-//<<<<<<< HEAD
     private EmployeeStatusEnum employeeStatus;
-//=======
     private Boolean isDeclared;
-//>>>>>>> db661ae6617b64b0f6af8a393c2cf5064fda0f8d
     private Long createdBy;
+    private SalaryDetails salaryDetails;
 }

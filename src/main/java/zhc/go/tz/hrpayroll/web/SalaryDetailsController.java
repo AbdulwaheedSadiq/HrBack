@@ -149,14 +149,27 @@ public class SalaryDetailsController implements SalaryDetailsApi {
 
 
     @Override
-    public ResponseEntity<?> Update(SalaryDetailsRequestDto request, Long id) throws ResourceNotFoundException {
+    public ResponseEntity<?> Update(SalaryDetailsRequestDto request,Long id) throws ResourceNotFoundException {
         Optional<SalaryDetails> s = myService.GetById(id);
+        Optional<SalaryScale> salaryScale = salaryScaleService.GetById(request.getSalaryScaleId());
+        Optional<Employee> employee = employeeService.GetById(request.getEmployeeId());
 
         if(!s.isPresent()){
             throw  new ResourceNotFoundException("Salary Details with provided ID [" + id + "] does not exist.");
         }
+         if(!salaryScale.isPresent()){
+            throw  new ResourceNotFoundException("Salary Scale with provided ID [" + request.getSalaryScaleId() + "] does not exist.");
+        }
+         if (!employee.isPresent()) {
+            throw  new ResourceNotFoundException("Employee with provided ID [" + request.getEmployeeId() + "] does not exist.");
+        }
+
+        Employee emp = employee.get();
+        SalaryScale salaryScale1 = salaryScale.get();
 
         SalaryDetails salaryDetails = s.get();
+        salaryDetails.setEmployee(emp);
+        salaryDetails.setSalaryScale(salaryScale1);
         salaryDetails.setIsTaxable(request.getIsTaxable());
         salaryDetails.setIsPensionable(request.getIsPensionable());
         salaryDetails.setLastModifiedBy(request.getCreatedBy());

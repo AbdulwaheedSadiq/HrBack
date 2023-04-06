@@ -143,13 +143,25 @@ public class EmploymentDetailsController implements EmploymentDetailsApi {
     @Override
     public ResponseEntity<?> Update(EmploymentDetailsRequestDto request, Long id) throws ResourceNotFoundException {
         Optional<EmploymentDetails> employmentDetails = myService.GetById(id);
+        Optional<Employee> employee = employeeService.GetById(request.getEmployeeId());
+        Optional<Position> position = positionService.GetById(request.getPositionId());
 
         if(!employmentDetails.isPresent()){
             throw  new ResourceNotFoundException("Employee Details with provided ID [" + id + "] does not exist.");
+        }  else
+        if(!employee.isPresent()){
+            throw  new ResourceNotFoundException("Employee with provided ID [" + request.getEmployeeId() + "] does not exist.");
+        } else if (!position.isPresent()) {
+            throw  new ResourceNotFoundException("Position with provided ID [" + request.getPositionId() + "] does not exist.");
         }
+
+        Position position1 = position.get();
+        Employee employee1 = employee.get();
 
         EmploymentDetails e = employmentDetails.get();
         e.setZone(request.getZone());
+        e.setPosition(position1);
+        e.setEmployee(employee1);
         e.setEmploymentDate(request.getEmploymentDate());
         e.setConfirmationDate(request.getConfirmationDate());
         e.setCreatedBy(request.getCreatedBy());
